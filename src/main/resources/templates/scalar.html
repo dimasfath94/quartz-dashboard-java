@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Core Scheduler API Reference</title>
+    <link rel="stylesheet"
+          th:href="@{/webjars/scalar__api-reference/1.31.6/dist/style.css}">
+</head>
+<body>
+<div id="app"></div>
+<script th:src="@{/webjars/scalar__api-reference/1.31.6/dist/browser/standalone.js}"></script>
+<script th:inline="javascript">
+    Scalar.createApiReference("#app", {
+        url: /*[[@{/v3/api-docs}]]*/ "/v3/api-docs"
+    });
+</script>
+</body>
+</html>

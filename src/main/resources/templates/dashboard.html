@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Core Scheduler</title>
+    <link rel="stylesheet" href="/assets/app.css">
+    <script defer src="/assets/theme.js"></script>
+    <script defer src="/assets/api.js"></script>
+    <script defer src="/assets/app-shell.js"></script>
+    <script defer src="/assets/dashboard.js"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" href="/">
+            <span class="brand-mark">Q</span>
+            <span><strong>Core Scheduler</strong><small>CONTROL PLANE</small></span>
+        </a>
+        <div class="sidebar-section">WORKSPACE</div>
+        <a class="nav-link active" href="/" aria-current="page">
+            <svg class="icon nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>
+            </svg>
+            Jobs
+        </a>
+        <a class="nav-link" href="/settings">
+            <svg class="icon nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M12 2.75v2M12 19.25v2M4.6 4.6l1.4 1.4m12 12 1.4 1.4M2.75 12h2m14.5 0h2M4.6 19.4 6 18m12-12 1.4-1.4"></path>
+            </svg>
+            Settings
+        </a>
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-foot">
+            <span id="scheduler-status-dot" class="status-dot checking"></span>
+            <span>Scheduler service</span>
+            <span id="scheduler-status-label" class="online-label">CHECKING</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="breadcrumbs">Workspace <span>/</span> <strong>Jobs</strong></div>
+            <div class="topbar-actions">
+                <span id="status-updated" class="status-updated">Live status | Checking</span>
+                <button id="theme-toggle" class="button button-quiet theme-toggle" type="button"
+                        aria-label="Switch to dark mode" aria-pressed="false">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"></path>
+                    </svg>
+                    <span>Dark mode</span>
+                </button>
+                <span id="auth-mode" class="mode-badge">LOADING</span>
+                <button id="logout-button" class="button button-quiet" type="button" hidden>Logout</button>
+                <span class="avatar" aria-label="Scheduler administrator">SA</span>
+            </div>
+        </header>
+
+        <div class="page-content">
+            <section id="schedules">
+                <div class="page-heading">
+                    <div>
+                        <span class="eyebrow">SCHEDULER CONTROL PLANE</span>
+                        <h1>Jobs</h1>
+                        <p>Manage job groups, jobs, their independent triggers, and executions.</p>
+                    </div>
+                    <button id="refresh-button" class="button button-secondary" type="button">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 11a8 8 0 0 0-14-5L4 8"></path>
+                            <path d="M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2"></path>
+                            <path d="M20 20v-4h-4"></path>
+                        </svg>
+                        Refresh
+                    </button>
+                </div>
+
+                <div id="notice" class="notice" role="status" hidden></div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <span class="stat-icon indigo">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>
+                            </svg>
+                        </span>
+                        <span class="stat-label">Total jobs</span>
+                        <strong id="total-count" class="stat-value">-</strong>
+                        <span class="stat-foot">Jobs registered</span>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-icon green">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16 9"></path>
+                            </svg>
+                        </span>
+                        <span class="stat-label">Active</span>
+                        <strong id="active-count" class="stat-value">-</strong>
+                        <span class="stat-foot">At least one active trigger</span>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-icon amber">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M9 5v14M15 5v14"></path>
+                            </svg>
+                        </span>
+                        <span class="stat-label">Paused</span>
+                        <strong id="paused-count" class="stat-value">-</strong>
+                        <span class="stat-foot">All triggers paused</span>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-icon blue">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m8 5 11 7-11 7z" fill="currentColor"></path>
+                            </svg>
+                        </span>
+                        <span class="stat-label">Executing now</span>
+                        <strong id="executing-count" class="stat-value">-</strong>
+                        <span class="stat-foot">Currently running jobs</span>
+                    </article>
+                </div>
+
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Jobs and triggers</h2>
+                            <p>Each job can have independent persistent triggers. Run now is temporary.</p>
+                        </div>
+                        <label class="search-box">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                                <path d="m16 16 4.5 4.5"></path>
+                            </svg>
+                            <input id="schedule-search" type="search" placeholder="Search jobs or triggers..." aria-label="Search jobs or triggers">
+                        </label>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>JOB / TRIGGER</th>
+                                <th>TRIGGER / SCHEDULE</th>
+                                <th>HANDLER</th>
+                                <th>STATUS</th>
+                                <th>NEXT FIRE</th>
+                                <th>LAST RUN / PREVIOUS FIRE</th>
+                                <th>DURATION</th>
+                                <th class="actions-heading">ACTIONS</th>
+                            </tr>
+                            </thead>
+                            <tbody id="schedule-rows">
+                            <tr><td class="empty-state" colspan="8">Loading jobs...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="schedule-count" class="table-footer"></div>
+                </section>
+
+                <section class="panel" aria-labelledby="active-executions-title">
+                    <div class="panel-heading">
+                        <div>
+                            <h2 id="active-executions-title">Active executions</h2>
+                            <p>Manual runs are temporary firings; completed executions are removed.</p>
+                        </div>
+                        <span id="active-execution-count" class="small-tag">0 IN FLIGHT</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>JOB</th>
+                                <th>RUN</th>
+                                <th>HANDLER</th>
+                                <th>STATUS</th>
+                                <th>STARTED AT</th>
+                                <th>ELAPSED</th>
+                            </tr>
+                            </thead>
+                            <tbody id="active-execution-rows">
+                            <tr><td class="empty-state" colspan="6">No active executions.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel create-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2 id="schedule-form-title">Create a job</h2>
+                            <p>Create a job independently, then add one or more triggers with separate schedules.</p>
+                        </div>
+                        <span id="schedule-form-tag" class="small-tag">NEW JOB</span>
+                    </div>
+                    <form id="schedule-form" class="form-grid">
+                        <div id="job-name-field" class="field">
+                            <label for="schedule-name">Job name</label>
+                            <input id="schedule-name" name="name" maxlength="200" placeholder="daily-report" required>
+                        </div>
+                        <div id="job-group-field" class="field">
+                            <label for="schedule-group">Group</label>
+                            <input id="schedule-group" name="groupName" maxlength="200" value="DEFAULT" required>
+                        </div>
+                        <div id="job-handler-field" class="field">
+                            <label for="job-type">Registered handler</label>
+                            <select id="job-type" name="jobType">
+                                <option value="log">Log handler (example)</option>
+                                <option value="http">HTTP API</option>
+                                <option value="jdbc">JDBC query or procedure</option>
+                                <option value="process">Process or script</option>
+                            </select>
+                        </div>
+                        <div id="trigger-name-field" class="field" data-trigger-field>
+                            <label for="trigger-name">Trigger name</label>
+                            <input id="trigger-name" maxlength="200" placeholder="daily-report-cron">
+                        </div>
+                        <div class="field" data-trigger-field>
+                            <label for="schedule-type">Schedule type</label>
+                            <select id="schedule-type" name="type">
+                                <option value="CRON">Cron</option>
+                                <option value="SIMPLE">Simple interval</option>
+                                <option value="ONCE">Run once</option>
+                            </select>
+                        </div>
+                        <div id="cron-field" class="field field-span" data-trigger-field>
+                            <label for="cron-expression">Quartz cron expression</label>
+                            <input id="cron-expression" name="cronExpression" value="0 0 8 * * ?"
+                                   placeholder="0 0 8 * * ?" maxlength="120">
+                            <span class="field-hint">Quartz format: second minute hour day month day-of-week [year].</span>
+                        </div>
+                        <div id="interval-field" class="field" data-trigger-field>
+                            <label for="interval-millis">Interval (milliseconds)</label>
+                            <input id="interval-millis" name="intervalMillis" type="number" min="1"
+                                   max="31536000000" placeholder="60000">
+                        </div>
+                        <div id="repeat-field" class="field" data-trigger-field>
+                            <label for="repeat-count">Repeat count</label>
+                            <input id="repeat-count" name="repeatCount" type="number" min="0"
+                                   max="1000000" value="0">
+                            <label class="checkbox-label" for="repeat-forever">
+                                <input id="repeat-forever" name="repeatForever" type="checkbox">
+                                Repeat forever
+                            </label>
+                        </div>
+                        <div id="start-field" class="field" data-trigger-field>
+                            <label for="start-at">Start at <span class="optional">(optional)</span></label>
+                            <input id="start-at" name="startAt" type="datetime-local">
+                        </div>
+                        <div class="field" data-trigger-field>
+                            <label for="timezone">Time zone</label>
+                            <input id="timezone" name="timeZoneId" maxlength="64" placeholder="Asia/Jakarta">
+                        </div>
+                        <div class="field" data-trigger-field>
+                            <label for="misfire-policy">Misfire policy</label>
+                            <select id="misfire-policy" name="misfirePolicy">
+                                <option value="FIRE_NOW">Fire now</option>
+                                <option value="DO_NOTHING">Do nothing</option>
+                                <option value="IGNORE">Ignore misfires</option>
+                            </select>
+                        </div>
+                        <div class="field" data-trigger-field>
+                            <label for="excluded-dates">Excluded dates</label>
+                            <input id="excluded-dates" name="excludedDates" placeholder="2026-12-25, 2027-01-01">
+                        </div>
+                        <label class="checkbox-label field-span" data-trigger-field>
+                            <input id="exclude-weekends" name="excludeWeekends" type="checkbox">
+                            Skip Saturday and Sunday
+                        </label>
+                        <div id="job-parameters-field" class="field field-span">
+                            <label for="parameters">Handler parameters <span class="optional">JSON object</span></label>
+                            <textarea id="parameters" name="parameters" rows="3"
+                                      placeholder='{"message":"daily report fired"}'>{ "message": "schedule fired" }</textarea>
+                            <span class="field-hint">
+                                HTTP hosts, JDBC URL prefixes, and process paths must be configured by the operator.
+                                Put optional username/password/token values under a credentials object; they are encrypted
+                                and never returned on edit. An empty credentials object preserves the saved values.
+                            </span>
+                        </div>
+                        <div class="form-actions field-span">
+                            <p class="form-message" id="schedule-error" role="alert" hidden></p>
+                            <button id="create-button" class="button button-primary" type="submit">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 5v14M5 12h14"></path>
+                                </svg>
+                                <span id="create-button-label">Create job</span>
+                            </button>
+                            <button id="cancel-edit" class="button button-secondary" type="button" hidden>
+                                Cancel edit
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </section>
+            <footer class="page-footer">Core Scheduler <span>|</span> Persistent scheduling powered by Quartz</footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Login | Core Scheduler</title>
+    <link rel="stylesheet" href="/assets/app.css">
+    <script defer src="/assets/theme.js"></script>
+    <script defer src="/assets/login.js"></script>
+</head>
+<body class="login-page">
+<main class="login-card">
+    <button id="theme-toggle" class="button button-quiet theme-toggle login-theme" type="button"
+            aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"></path>
+        </svg>
+        <span>Dark mode</span>
+    </button>
+    <a class="brand brand-dark" href="/" aria-label="Core Scheduler">
+        <span class="brand-mark">Q</span>
+        <span><strong>Core Scheduler</strong><small>CONTROL PLANE</small></span>
+    </a>
+    <div class="login-copy">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h1>Sign in</h1>
+        <p>Sign in with your company directory account to continue.</p>
+    </div>
+    <form id="login-form" class="stack-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username"
+               placeholder="Directory username" maxlength="200" required autofocus>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+               placeholder="Password" maxlength="1000" required>
+        <p id="login-error" class="form-message" role="alert" hidden></p>
+        <button id="login-button" class="button button-primary button-wide" type="submit">
+            <span>Login</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"></path>
+            </svg>
+        </button>
+    </form>
+    <p class="login-footnote"><span class="status-dot"></span> Credentials are sent directly to the login service. Passwords are not stored.</p>
+</main>
+</body>
+</html>

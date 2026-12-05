@@ -1,0 +1,22 @@
+spring:
+  config:
+    activate:
+      on-profile: sqlserver
+  flyway:
+    default-schema: dbo
+  datasource:
+    url: ${SCHEDULER_DB_URL:jdbc:sqlserver://localhost:1433;databaseName=core_scheduler;encrypt=true;trustServerCertificate=${SCHEDULER_DB_TRUST_CERT:false}}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    username: ${SCHEDULER_DB_USERNAME:sa}
+    password: ${SCHEDULER_DB_PASSWORD:}
+  quartz:
+    properties:
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.MSSQLDelegate
+      org.quartz.jobStore.tablePrefix: dbo.QRTZ_
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+

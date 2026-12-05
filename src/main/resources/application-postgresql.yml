@@ -1,0 +1,22 @@
+spring:
+  config:
+    activate:
+      on-profile: postgresql
+  flyway:
+    default-schema: ${SCHEDULER_DB_SCHEMA:public}
+  datasource:
+    url: ${SCHEDULER_DB_URL:jdbc:postgresql://localhost:5432/core_scheduler}
+    driver-class-name: org.postgresql.Driver
+    username: ${SCHEDULER_DB_USERNAME:postgres}
+    password: ${SCHEDULER_DB_PASSWORD:}
+  quartz:
+    properties:
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+      org.quartz.jobStore.tablePrefix: ${SCHEDULER_DB_SCHEMA:public}.QRTZ_
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+

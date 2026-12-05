@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Settings | Core Scheduler</title>
+    <link rel="stylesheet" href="/assets/app.css">
+    <script defer src="/assets/theme.js"></script>
+    <script defer src="/assets/api.js"></script>
+    <script defer src="/assets/app-shell.js"></script>
+    <script defer src="/assets/settings.js"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" href="/">
+            <span class="brand-mark">Q</span>
+            <span><strong>Core Scheduler</strong><small>CONTROL PLANE</small></span>
+        </a>
+        <div class="sidebar-section">WORKSPACE</div>
+        <a class="nav-link" href="/">
+            <svg class="icon nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>
+            </svg>
+            Schedules
+        </a>
+        <a class="nav-link active" href="/settings" aria-current="page">
+            <svg class="icon nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M12 2.75v2M12 19.25v2M4.6 4.6l1.4 1.4m12 12 1.4 1.4M2.75 12h2m14.5 0h2M4.6 19.4 6 18m12-12 1.4-1.4"></path>
+            </svg>
+            Settings
+        </a>
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-foot">
+            <span id="scheduler-status-dot" class="status-dot checking"></span>
+            <span>Scheduler service</span>
+            <span id="scheduler-status-label" class="online-label">CHECKING</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="breadcrumbs">Workspace <span>/</span> <strong>Settings</strong></div>
+            <div class="topbar-actions">
+                <span id="status-updated" class="status-updated">Live status | Checking</span>
+                <button id="theme-toggle" class="button button-quiet theme-toggle" type="button"
+                        aria-label="Switch to dark mode" aria-pressed="false">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"></path>
+                    </svg>
+                    <span>Dark mode</span>
+                </button>
+                <span id="auth-mode" class="mode-badge">LOADING</span>
+                <button id="logout-button" class="button button-quiet" type="button" hidden>Logout</button>
+                <span class="avatar" aria-label="Scheduler administrator">SA</span>
+            </div>
+        </header>
+
+        <div class="page-content">
+            <div class="page-heading settings-heading">
+                <div>
+                    <span class="eyebrow">APPLICATION CONFIGURATION</span>
+                    <h1>Runtime settings</h1>
+                    <p>Manage application and Quartz options without storing secrets in configuration files.</p>
+                </div>
+            </div>
+            <div id="notice" class="notice notice-info" role="status" hidden></div>
+            <div class="notice notice-info">
+                Database connection details remain in the environment or a secret store. The application
+                needs them before it can read runtime settings from the database.
+            </div>
+            <section class="panel settings-panel">
+                <form id="settings-form" class="settings-form">
+                    <div class="settings-intro">
+                        <h2>Access &amp; defaults</h2>
+                        <p>Directory login is optional. When enabled, the dashboard and management endpoints
+                            require a valid authenticated session.</p>
+                    </div>
+                    <label class="setting-row">
+                        <span>
+                            <strong>Require login</strong>
+                            <small>Require directory-service authentication for the UI and API.</small>
+                        </span>
+                        <span class="switch">
+                            <input id="is-login" name="loginRequired" type="checkbox">
+                            <span class="switch-slider"></span>
+                        </span>
+                    </label>
+                    <div class="field">
+                        <label for="login-api-url">LDAP login API URL</label>
+                        <input id="login-api-url" name="loginApiUrl" type="url" maxlength="1000"
+                               placeholder="https://identity.example.com/api/login">
+                        <span class="field-hint">The endpoint accepts a JSON POST with username and password.
+                            HTTPS is required except for localhost.</span>
+                    </div>
+                    <div class="form-grid settings-defaults">
+                        <div class="field">
+                            <label for="ui-title">Application title</label>
+                            <input id="ui-title" name="uiTitle" maxlength="80" required>
+                        </div>
+                        <div class="field">
+                            <label for="default-time-zone">Default time zone</label>
+                            <input id="default-time-zone" name="defaultTimeZone" maxlength="64" required>
+                        </div>
+                        <div class="field">
+                            <label for="default-misfire">Default misfire policy</label>
+                            <select id="default-misfire" name="defaultMisfirePolicy">
+                                <option value="FIRE_NOW">Fire now</option>
+                                <option value="DO_NOTHING">Do nothing</option>
+                                <option value="IGNORE">Ignore misfires</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="settings-intro quartz-settings-intro">
+                        <h2>Quartz engine</h2>
+                        <p>These settings are stored in the database and read at startup. Changes take effect after an application restart.</p>
+                    </div>
+                    <div class="form-grid settings-defaults">
+                        <div class="field">
+                            <label for="quartz-thread-count">Worker threads (1-100)</label>
+                            <input id="quartz-thread-count" name="quartzThreadCount" type="number"
+                                   min="1" max="100" required>
+                        </div>
+                        <div class="field">
+                            <label for="quartz-thread-priority">Thread priority (1-10)</label>
+                            <input id="quartz-thread-priority" name="quartzThreadPriority" type="number"
+                                   min="1" max="10" required>
+                        </div>
+                        <label class="setting-row setting-row-inline">
+                            <span>
+                                <strong>Quartz clustering</strong>
+                                <small>Enable only when all nodes share the same Quartz database.</small>
+                            </span>
+                            <span class="switch">
+                                <input id="quartz-clustered" name="quartzClustered" type="checkbox">
+                                <span class="switch-slider"></span>
+                            </span>
+                        </label>
+                        <div class="field">
+                            <label for="quartz-checkin">Cluster check-in interval (ms)</label>
+                            <input id="quartz-checkin" name="quartzClusterCheckinInterval" type="number"
+                                   min="5000" max="3600000" required>
+                        </div>
+                        <div class="field">
+                            <label for="quartz-misfire-threshold">Misfire threshold (ms)</label>
+                            <input id="quartz-misfire-threshold" name="quartzMisfireThreshold" type="number"
+                                   min="1000" max="86400000" required>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <p class="form-message" id="settings-message" role="status" hidden></p>
+                        <button id="save-settings" class="button button-primary" type="submit">Save settings</button>
+                    </div>
+                </form>
+                <div class="settings-foot">
+                    The active database profile, database URL and credentials, Quartz driver delegate/table prefix,
+                    and server port are bootstrap settings. Keep credentials in an environment or secret manager;
+                    changing the database profile or port requires deployment or restart.
+                </div>
+            </section>
+            <footer class="page-footer">Core Scheduler <span>|</span> Persistent scheduling powered by Quartz</footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>
