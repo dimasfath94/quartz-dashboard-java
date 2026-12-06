@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${SERVER_PORT:9090}
   shutdown: graceful
   servlet:
     session:
@@ -66,7 +66,7 @@ core-scheduler:
   executors:
     require-login: ${SCHEDULER_EXECUTOR_LOGIN_REQUIRED:false}
     process:
-      allowed-roots: "${SCHEDULER_PROCESS_ALLOWED_ROOTS:C:/Users/dimas/Downloads;C:/Windows/System32/WindowsPowerShell/v1.0}"
+      allowed-roots: "${SCHEDULER_PROCESS_ALLOWED_ROOTS:C:/Users/Dimas Fathul/Downloads;C:/Python314/python.exe}"
       default-timeout-seconds: ${SCHEDULER_PROCESS_TIMEOUT_SECONDS:60}
     http:
       allowed-hosts: "${SCHEDULER_HTTP_ALLOWED_HOSTS:localhost,127.0.0.1}"
