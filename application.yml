@@ -1,0 +1,77 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    csrf:
+      enabled: true
+      cookie-name: XSRF-TOKEN
+      header-name: X-XSRF-TOKEN
+
+spring:
+  profiles:
+    default: h2
+  application:
+    name: core-scheduler
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  flyway:
+    locations: classpath:db/migration/{vendor}
+    validate-on-migrate: true
+    clean-disabled: true
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: never
+    auto-startup: true
+    wait-for-jobs-to-complete-on-shutdown: true
+    properties:
+      org.quartz.scheduler.instanceName: CoreScheduler
+      org.quartz.scheduler.instanceId: AUTO
+      org.quartz.jobStore.class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
+      org.quartz.jobStore.tablePrefix: QRTZ_
+      org.quartz.jobStore.useProperties: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.corescheduler: INFO
+
+core-scheduler:
+  api-docs:
+    scalar-enabled: true
+  credentials:
+    encryption-key: ${SCHEDULER_CREDENTIALS_ENCRYPTION_KEY:}
+  executors:
+    require-login: ${SCHEDULER_EXECUTOR_LOGIN_REQUIRED:false}
+    process:
+      allowed-roots: "${SCHEDULER_PROCESS_ALLOWED_ROOTS:C:/Users/dimas/Downloads;C:/Windows/System32/WindowsPowerShell/v1.0}"
+      default-timeout-seconds: ${SCHEDULER_PROCESS_TIMEOUT_SECONDS:60}
+    http:
+      allowed-hosts: "${SCHEDULER_HTTP_ALLOWED_HOSTS:localhost,127.0.0.1}"
+      connect-timeout-millis: ${SCHEDULER_HTTP_CONNECT_TIMEOUT_MILLIS:10000}
+      read-timeout-millis: ${SCHEDULER_HTTP_READ_TIMEOUT_MILLIS:30000}
+    jdbc:
+      allowed-url-prefixes: ${SCHEDULER_JDBC_ALLOWED_URL_PREFIXES:}
+      query-timeout-seconds: ${SCHEDULER_JDBC_QUERY_TIMEOUT_SECONDS:60}
