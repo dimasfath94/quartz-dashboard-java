@@ -1,0 +1,9 @@
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
+    url: ${SCHEDULER_DB_URL:jdbc:h2:file:./data/core-scheduler;DB_CLOSE_ON_EXIT=FALSE}
+    driver-class-name: org.h2.Driver
+    username: ${SCHEDULER_DB_USERNAME:sa}
+    password: ${SCHEDULER_DB_PASSWORD:}
